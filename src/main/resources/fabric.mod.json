@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "mitoszka",
-  "version": "1.22.0",
+  "version": "1.23.0",
   "name": "Mitoszka Menu",
   "environment": "client",
   "mixins": ["mitoszka.mixins.json"],

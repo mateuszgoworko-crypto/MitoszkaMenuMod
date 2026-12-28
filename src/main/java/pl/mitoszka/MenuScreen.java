@@ -34,9 +34,9 @@ public class MenuScreen extends Screen {
             "Full Bright", "FPS", "Coordy", "Text Color", "Disable Everything", "Change Skin", "Reset Everything",
             "Notepad", "Background Color", "Free Cam", "Custom FOV", "", "Binds",
             "Crafting Helper", "Potions Helper",
-            "Hit Hitbox", "See in Lava"};
+            "Hit Hitbox", "See in Lava", "Bind Menu Open"};
     private static final int[] LEFT = {18, 14, 19, 15, 12, 13, 11, 9};
-    private static final int[] RIGHT = {20, 21, 17, 16, 23, 24, 25};
+    private static final int[] RIGHT = {20, 21, 17, 16, 23, 24, 25, 28};
     private static final String[] TABS = {"Search", "Automatic", "Swaps", "Elytra", "Weapons"};
     private static final int[][] COLUMNS = {{}, {6, 7, 8}, {0, 1, 2}, {0, 4, 5}, {10, 3, 2, 26, 27}};
     private static final int PER_COLUMN = 8;
@@ -63,7 +63,7 @@ public class MenuScreen extends Screen {
     }
 
     public MenuScreen(Screen back) {
-        super(Component.literal("Mitoszka Menu 1.22"));
+        super(Component.literal("Mitoszka Menu 1.23"));
         this.back = back;
     }
 
@@ -100,7 +100,7 @@ public class MenuScreen extends Screen {
     }
 
     private static boolean toggles(int id) {
-        return id != 9 && id != 14 && id != 15 && id != 16 && id != 17 && id != 18 && id != 19 && id != 22 && id != 23;
+        return id != 9 && id != 14 && id != 15 && id != 16 && id != 17 && id != 18 && id != 19 && id != 22 && id != 23 && id != 28;
     }
 
     private boolean isOn(int id) {
@@ -177,6 +177,7 @@ public class MenuScreen extends Screen {
             case 21 -> 24;
             case 23 -> 25;
             case 26 -> 27;
+            case 28 -> 28;
             default -> 0;
         };
     }
@@ -234,7 +235,7 @@ public class MenuScreen extends Screen {
     }
 
     private void bindRow(GuiGraphics g, int mx, int my, String prefix, KeyMapping key) {
-        String label = binding && bindTarget == key ? "naciśnij (ESC = brak)"
+        String label = binding && bindTarget == key ? (key == Mitoszka.menuKey ? "naciśnij (ESC = anuluj)" : "naciśnij (ESC = brak)")
                 : key.isUnbound() ? "brak" : key.getTranslatedKeyMessage().getString();
         row(g, mx, my, prefix + label, false, () -> { binding = true; bindTarget = key; });
     }
@@ -496,6 +497,8 @@ public class MenuScreen extends Screen {
             for (String name : List.copyOf(c.hitboxFriends)) {
                 row(g, mx, my, name + "  (kliknij = usuń)", true, () -> { c.hitboxFriends.remove(name); changed(false); });
             }
+        } else if (page == 28) {
+            bindRow(g, mx, my, "Klawisz menu: ", Mitoszka.menuKey);
         } else if (page == 6) {
             row(g, mx, my, "Włączony", c.elytra, () -> { c.elytra = !c.elytra; changed(false); });
             bindRow(g, mx, my, "Klawisz: ", Mitoszka.elytraKey);
@@ -584,6 +587,10 @@ public class MenuScreen extends Screen {
             setMacroKey(InputConstants.Type.MOUSE.getOrCreate(button).getName());
             return true;
         }
+        if (binding && bindTarget == Mitoszka.menuKey && button < 2) {
+            binding = false;
+            return true;
+        }
         if (binding) {
             bindTarget.setKey(InputConstants.Type.MOUSE.getOrCreate(button));
             KeyMapping.resetMapping();
@@ -616,6 +623,10 @@ public class MenuScreen extends Screen {
         boolean esc = key == GLFW.GLFW_KEY_ESCAPE;
         if (macroBinding) {
             setMacroKey(esc ? "" : InputConstants.getKey(event).getName());
+            return true;
+        }
+        if (binding && esc && bindTarget == Mitoszka.menuKey) {
+            binding = false;
             return true;
         }
         if (binding) {
@@ -664,7 +675,7 @@ public class MenuScreen extends Screen {
             }
             return true;
         }
-        if (page != 3 && page != 22 && page != 27 && Mitoszka.menuKey.matches(event)) {
+        if (page != 3 && page != 22 && page != 27 && !(page == 0 && searching) && Mitoszka.menuKey.matches(event)) {
             onClose();
             return true;
         }
