@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "mitoszka",
+  "version": "1.19.0",
+  "name": "Mitoszka Menu",
+  "environment": "client",
+  "mixins": ["mitoszka.mixins.json"],
+  "icon": "assets/mitoszka/textures/icon.png",
+  "entrypoints": { "client": ["pl.mitoszka.Mitoszka"] },
+  "depends": { "fabricloader": ">=0.18.0", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
+}
