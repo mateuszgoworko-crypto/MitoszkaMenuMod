@@ -35,10 +35,10 @@ public class MenuScreen extends Screen {
             "Notepad", "Background Color", "Free Cam", "Custom FOV", "", "Binds",
             "Crafting Helper", "Potions Helper",
             "Hit Hitbox", "See in Lava"};
-    private static final int[] LEFT = {18, 14, 19, 15, 12, 13, 11, 27, 9};
+    private static final int[] LEFT = {18, 14, 19, 15, 12, 13, 11, 9};
     private static final int[] RIGHT = {20, 21, 17, 16, 23, 24, 25};
     private static final String[] TABS = {"Search", "Automatic", "Swaps", "Elytra", "Weapons"};
-    private static final int[][] COLUMNS = {{}, {6, 7, 8}, {0, 1, 2}, {0, 4, 5}, {10, 3, 2, 26}};
+    private static final int[][] COLUMNS = {{}, {6, 7, 8}, {0, 1, 2}, {0, 4, 5}, {10, 3, 2, 26, 27}};
     private static final int PER_COLUMN = 8;
     private static final boolean[] SELECTED = new boolean[5];   // wybrane kategorie; żadna = widać wszystkie
     private boolean searching;
@@ -63,7 +63,7 @@ public class MenuScreen extends Screen {
     }
 
     public MenuScreen(Screen back) {
-        super(Component.literal("Mitoszka Menu 1.19"));
+        super(Component.literal("Mitoszka Menu 1.20"));
         this.back = back;
     }
 
