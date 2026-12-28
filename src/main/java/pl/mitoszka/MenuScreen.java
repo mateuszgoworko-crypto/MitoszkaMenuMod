@@ -63,7 +63,7 @@ public class MenuScreen extends Screen {
     }
 
     public MenuScreen(Screen back) {
-        super(Component.literal("Mitoszka Menu 1.20"));
+        super(Component.literal("Mitoszka Menu 1.21"));
         this.back = back;
     }
 
