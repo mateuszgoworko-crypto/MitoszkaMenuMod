@@ -40,6 +40,18 @@ public class Config {
 
     public boolean hitboxes = false, hitboxWalls = false, seeLava = false;
     public java.util.List<String> hitboxFriends = new java.util.ArrayList<>();
+    public boolean lowFire = false, deathPoint = false, totemPops = false, totemCount = false;
+    public int deathX, deathY, deathZ;
+    public String deathDim = "";   // pusty = brak zapisanej śmierci
+    public int popX = 4, popY = 100, totX = 4, totY = 80, deathHudX = 4, deathHudY = 150;
+    public int popScale = 100, totScale = 100, deathScale = 100;
+    public boolean itemSwap = false, itemSwapShared = true;
+    public java.util.List<ItemSwap> itemSwaps = new java.util.ArrayList<>();
+
+    public static class ItemSwap {
+        public int eq = -1, bar = -1;   // sloty ekwipunku: 9..35 i 36..44
+        public String key = "";
+    }
     public boolean hideGlint = false;
     public int color = 0;          // 0 = oryginalny kolor
     public int strength = 100;     // procent

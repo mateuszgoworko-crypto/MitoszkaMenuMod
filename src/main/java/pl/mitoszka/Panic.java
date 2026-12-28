@@ -12,7 +12,7 @@ public class Panic {
         Mitoszka.config = new Config();
         Mitoszka.config.save();
         for (KeyMapping key : new KeyMapping[] {Mitoszka.menuKey, Mitoszka.elytraKey, Mitoszka.lungeKey,
-                Mitoszka.shieldKey, Mitoszka.panicKey, Mitoszka.freecamKey}) {
+                Mitoszka.shieldKey, Mitoszka.panicKey, Mitoszka.freecamKey, Mitoszka.itemKey}) {
             key.setKey(key.getDefaultKey());
         }
         KeyMapping.resetMapping();
@@ -27,7 +27,8 @@ public class Panic {
         c.autoElytra = c.autoFly = c.autoLogin = c.autoSprint = c.autoTotem = false;
         c.noFriendlyFire = c.fullBright = c.showFps = c.showCoords = false;
         c.hideGlint = false;
-        c.hitboxes = c.seeLava = false;
+        c.hitboxes = c.seeLava = c.itemSwap = false;
+        c.lowFire = c.deathPoint = c.totemPops = c.totemCount = false;
         c.customFov = c.craftHelper = c.potionHelper = false;
         Freecam.stop(mc);
         c.color = 0;

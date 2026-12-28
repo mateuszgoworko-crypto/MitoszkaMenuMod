@@ -34,11 +34,12 @@ public class MenuScreen extends Screen {
             "Full Bright", "FPS", "Coordy", "Text Color", "Disable Everything", "Change Skin", "Reset Everything",
             "Notepad", "Background Color", "Free Cam", "Custom FOV", "", "Binds",
             "Crafting Helper", "Potions Helper",
-            "Hit Hitbox", "See in Lava", "Bind Menu Open"};
+            "Hit Hitbox", "See in Lava", "Bind Menu Open",
+            "Low Fire", "Death Point", "Enemy Totem Pops", "My Totems", "Item Swaper"};
     private static final int[] LEFT = {18, 14, 19, 15, 12, 13, 11, 9};
     private static final int[] RIGHT = {20, 21, 17, 16, 23, 24, 25, 28};
     private static final String[] TABS = {"Search", "Automatic", "Swaps", "Elytra", "Weapons"};
-    private static final int[][] COLUMNS = {{}, {6, 7, 8}, {0, 1, 2}, {0, 4, 5}, {10, 3, 2, 26, 27}};
+    private static final int[][] COLUMNS = {{}, {6, 7, 8, 30}, {0, 1, 2, 33}, {0, 4, 5}, {10, 3, 2, 26, 27, 29, 31, 32}};
     private static final int PER_COLUMN = 8;
     private static final boolean[] SELECTED = new boolean[5];   // wybrane kategorie; żadna = widać wszystkie
     private boolean searching;
@@ -55,6 +56,8 @@ public class MenuScreen extends Screen {
     private int part;            // wybrana część zbroi
     private KeyMapping bindTarget;
     private boolean binding, macroBinding;
+    private Config.ItemSwap swapBinding;   // para, której klawisz właśnie ustawiamy
+    private int swapIndex;
     private int left, y, button;
     private float scale = 1, ox, oy;
 
@@ -63,7 +66,7 @@ public class MenuScreen extends Screen {
     }
 
     public MenuScreen(Screen back) {
-        super(Component.literal("Mitoszka Menu 1.23"));
+        super(Component.literal("Mitoszka Menu 1.25"));
         this.back = back;
     }
 
@@ -128,6 +131,11 @@ public class MenuScreen extends Screen {
             case 25 -> c.potionHelper;
             case 26 -> c.hitboxes;
             case 27 -> c.seeLava;
+            case 29 -> c.lowFire;
+            case 30 -> c.deathPoint;
+            case 31 -> c.totemPops;
+            case 32 -> c.totemCount;
+            case 33 -> c.itemSwap;
             default -> false;
         };
     }
@@ -154,6 +162,11 @@ public class MenuScreen extends Screen {
             case 25 -> c.potionHelper = !c.potionHelper;
             case 26 -> c.hitboxes = !c.hitboxes;
             case 27 -> c.seeLava = !c.seeLava;
+            case 29 -> c.lowFire = !c.lowFire;
+            case 30 -> c.deathPoint = !c.deathPoint;
+            case 31 -> c.totemPops = !c.totemPops;
+            case 32 -> c.totemCount = !c.totemCount;
+            case 33 -> c.itemSwap = !c.itemSwap;
             default -> { }
         }
         changed(false);
@@ -178,6 +191,10 @@ public class MenuScreen extends Screen {
             case 23 -> 25;
             case 26 -> 27;
             case 28 -> 28;
+            case 30 -> 29;
+            case 31 -> 30;
+            case 32 -> 31;
+            case 33 -> 32;
             default -> 0;
         };
     }
@@ -499,10 +516,72 @@ public class MenuScreen extends Screen {
             }
         } else if (page == 28) {
             bindRow(g, mx, my, "Klawisz menu: ", Mitoszka.menuKey);
+        } else if (page == 29) {
+            row(g, mx, my, "Włączony", c.deathPoint, () -> toggle(30));
+            row(g, mx, my, "Ustaw pozycję  >", false, () -> minecraft.setScreen(new HudPositionScreen(this, Hud.DEATH)));
+            scaleRow(g, mx, my, c.deathScale, v -> c.deathScale = v);
+            row(g, mx, my, "Usuń zapisany punkt", false, () -> { c.deathDim = ""; changed(false); });
+        } else if (page == 30) {
+            row(g, mx, my, "Włączone", c.totemPops, () -> toggle(31));
+            row(g, mx, my, "Ustaw pozycję  >", false, () -> minecraft.setScreen(new HudPositionScreen(this, Hud.POPS)));
+            scaleRow(g, mx, my, c.popScale, v -> c.popScale = v);
+            row(g, mx, my, "Wyzeruj licznik", false, Totems.pops::clear);
+        } else if (page == 31) {
+            row(g, mx, my, "Włączone", c.totemCount, () -> toggle(32));
+            row(g, mx, my, "Ustaw pozycję  >", false, () -> minecraft.setScreen(new HudPositionScreen(this, Hud.MINE)));
+            scaleRow(g, mx, my, c.totScale, v -> c.totScale = v);
+        } else if (page == 32) {
+            itemSwaps(g, mx, my);
         } else if (page == 6) {
             row(g, mx, my, "Włączony", c.elytra, () -> { c.elytra = !c.elytra; changed(false); });
             bindRow(g, mx, my, "Klawisz: ", Mitoszka.elytraKey);
         }
+    }
+
+    private void itemSwaps(GuiGraphics g, int mx, int my) {
+        Config c = Mitoszka.config;
+        if (c.itemSwaps.isEmpty()) c.itemSwaps.add(new Config.ItemSwap());
+        swapIndex = Math.min(swapIndex, c.itemSwaps.size() - 1);
+        Config.ItemSwap s = c.itemSwaps.get(swapIndex);
+        row(g, mx, my, "Włączony", c.itemSwap, () -> toggle(33));
+        row(g, mx, my, c.itemSwapShared ? "Tryb: 1 klawisz + najedź" : "Tryb: osobne klawisze", false,
+                () -> { c.itemSwapShared = !c.itemSwapShared; changed(false); });
+        if (c.itemSwapShared) {
+            bindRow(g, mx, my, "Klawisz: ", Mitoszka.itemKey);
+        } else {
+            row(g, mx, my, "Klawisz pary: " + (swapBinding == s ? "naciśnij (ESC = brak)" : Macros.keyName(s.key)), false,
+                    () -> { macroBinding = true; swapBinding = s; });
+        }
+        row(g, mx, my, "Para " + (swapIndex + 1) + "/" + c.itemSwaps.size() + "  (LPM dalej, PPM wstecz)", true, () -> {
+            swapIndex = Math.floorMod(swapIndex + (button == 1 ? -1 : 1), c.itemSwaps.size());
+        });
+        g.fill(left, y, left + W, y + 84, Theme.bg(1));
+        for (int i = 9; i < 45; i++) {
+            int slot = i;
+            int n = i - 9;
+            int sx = left + 11 + (n % 9) * 18;
+            int sy = y + 4 + (n / 9) * 19 + (n >= 27 ? 4 : 0);
+            slot(g, sx, sy, s.bar == i ? 0xFFFF3030 : s.eq == i ? 0xFF3080FF : 0xFF1A3450);
+            if (minecraft.player != null) g.renderItem(minecraft.player.inventoryMenu.getSlot(i).getItem(), sx, sy);
+            hits.add(new Hit(sx, sy, 17, 17, () -> {
+                if (slot >= 36) s.bar = s.bar == slot ? -1 : slot;
+                else s.eq = s.eq == slot ? -1 : slot;
+                changed(false);
+            }));
+        }
+        y += 84;
+        if (c.itemSwaps.size() < 8) {
+            row(g, mx, my, "+ Dodaj parę", false, () -> {
+                c.itemSwaps.add(new Config.ItemSwap());
+                swapIndex = c.itemSwaps.size() - 1;
+                changed(false);
+            });
+        }
+        row(g, mx, my, "Usuń tę parę", false, () -> {
+            c.itemSwaps.remove(s);
+            swapIndex = 0;
+            changed(false);
+        });
     }
 
     private void macros(GuiGraphics g, int mx, int my) {
@@ -539,7 +618,9 @@ public class MenuScreen extends Screen {
 
     private void setMacroKey(String key) {
         Config c = Mitoszka.config;
-        if (macro < c.macros.size()) c.macros.get(macro).key = key;
+        if (swapBinding != null) swapBinding.key = key;
+        else if (macro < c.macros.size()) c.macros.get(macro).key = key;
+        swapBinding = null;
         macroBinding = false;
         changed(false);
     }
@@ -583,6 +664,15 @@ public class MenuScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         button = event.button();
+        if (macroBinding && swapBinding != null && button < 2) {
+            macroBinding = false;
+            swapBinding = null;
+            return true;
+        }
+        if (binding && bindTarget == Mitoszka.itemKey) {
+            binding = false;
+            return true;
+        }
         if (macroBinding) {
             setMacroKey(InputConstants.Type.MOUSE.getOrCreate(button).getName());
             return true;

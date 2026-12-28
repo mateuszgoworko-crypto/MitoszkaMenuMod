@@ -27,20 +27,10 @@ public class HudPositionScreen extends Screen {
     }
 
     private void move(MouseButtonEvent e) {
-        Config c = Mitoszka.config;
         int w = Hud.width(minecraft, id), h = Hud.height(id);
         int x = Math.max(0, Math.min((int) e.x() - w / 2, width - w));
         int y = Math.max(0, Math.min((int) e.y() - h / 2, height - h));
-        if (id == Hud.ARMOR) {
-            c.hudX = x;
-            c.hudY = y;
-        } else if (id == Hud.FPS) {
-            c.fpsX = x;
-            c.fpsY = y;
-        } else {
-            c.coordsX = x;
-            c.coordsY = y;
-        }
+        Hud.move(id, x, y);
     }
 
     @Override

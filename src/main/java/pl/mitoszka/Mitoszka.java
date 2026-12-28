@@ -15,7 +15,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class Mitoszka implements ClientModInitializer {
     public static Config config;
-    public static KeyMapping menuKey, elytraKey, lungeKey, shieldKey, panicKey, freecamKey;
+    public static KeyMapping menuKey, elytraKey, lungeKey, shieldKey, panicKey, freecamKey, itemKey;
     private boolean glintApplied;
 
     @Override
@@ -34,6 +34,9 @@ public class Mitoszka implements ClientModInitializer {
                 "key.mitoszka.panic", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, cat));
         freecamKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.mitoszka.freecam", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, cat));
+        itemKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.mitoszka.items", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, cat));
+        ItemSwaps.register();
         Helpers.register();
         ShieldBreaker.register();
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
@@ -80,6 +83,8 @@ public class Mitoszka implements ClientModInitializer {
         AutoFlight.tick(mc);
         ShieldBreaker.tick(mc);
         Extras.tick(mc);
+        Totems.tick(mc);
+        ItemSwaps.tick(mc);
         Swapper.tickArmor(mc);
     }
 }
