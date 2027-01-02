@@ -1,0 +1,16 @@
+name: BedWars
+version: '1.0'
+main: pl.bedwars.BedWars
+api-version: '1.21.11'
+commands:
+  party: {description: "Party i gra"}
+  pos1: {permission: bedwars.admin}
+  pos2: {permission: bedwars.admin}
+  setmapa: {permission: bedwars.admin, usage: "/setmapa <numer> <nazwa>"}
+  setbed: {permission: bedwars.admin, usage: "/setbed <kolor> <numer>"}
+  setteamspawn: {permission: bedwars.admin, usage: "/setteamspawn <kolor> <numer>"}
+  setgenerator: {permission: bedwars.admin, usage: "/setgenerator <przedmiot> <ilosc> <czas> <numer>"}
+  mapsinfo: {description: "Lista map"}
+permissions:
+  bedwars.admin:
+    default: op
